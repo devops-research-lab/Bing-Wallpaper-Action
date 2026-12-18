@@ -1,85 +1,112 @@
 name: GetDataBase
 on:
-  schedule:
-    # * is a special character in YAML so you have to quote this string
-    - cron:  '0 9 * * *'  
-  watch:
-    types: [started]
-
+  push: null
 jobs:
-  Crawler:
-    name: Crawler
-    runs-on: ubuntu-latest
+  zh-CN:
+    name: zh-CN
+    runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v2
-        with:
-          persist-credentials: false
+    - uses: actions/checkout@v2
+      with:
+        persist-credentials: false
+    - name: Set up Python
+      uses: actions/setup-python@v1
+      with:
+        python-version: 3.7
+    - name: Install requirements
+      run: 'pip install -r ./requirements.txt
 
-      - name: 'Set up Python'
-        uses: actions/setup-python@v1
-        with:
-           python-version: 3.7
+        '
+    - name: Run Bing API
+      env:
+        PASSWORD: ${{ secrets.PASSWORD }}
+      run: python ./zh-CN_main.py
+    - name: POST to Redis
+      env:
+        PASSWORD: ${{ secrets.PASSWORD }}
+      run: python ./zh-CN_post_to_redis.py
+    - name: Commit files
+      run: 'git config --local user.email "admin@icodeq.com"
 
-      - name: 'Install requirements'
-        run: |
-          pip install -r ./requirements.txt
+        git config --local user.name "zkeq"
 
-      - name: 'Run Bing API'
-        env:
-          PASSWORD: ${{ secrets.PASSWORD }}
-        run: python ./zh-CN_main.py
+        git add .
 
-      - name: "POST to Redis"
-        env:
-          PASSWORD: ${{ secrets.PASSWORD }}
-        run: python ./zh-CN_post_to_redis.py
-            
-      - name: Commit files
-        run: |
-          git config --local user.email "admin@icodeq.com"
-          git config --local user.name "zkeq"
-          git add .
-          git commit -m "GitHub Actions Crawler `zh-CN` at $(date +'%Y-%m-%d %H:%M:%S')"
+        git commit -m "GitHub Actions Crawler `zh-CN` at $(date +''%Y-%m-%d %H:%M:%S'')"
 
-      - name: 'Install requirements'
-        run: |
-          pip install -r ./requirements.txt
+        '
+  en-US:
+    name: en-US
+    runs-on: ubuntu-22.04
+    needs:
+    - zh-CN
+    steps:
+    - uses: actions/checkout@v2
+      with:
+        persist-credentials: false
+    - name: Set up Python
+      uses: actions/setup-python@v1
+      with:
+        python-version: 3.7
+    - name: Install requirements
+      run: 'pip install -r ./requirements.txt
 
-      - name: 'Run Bing API'
-        env:
-          PASSWORD: ${{ secrets.PASSWORD }}
-        run: python ./en-US_main.py
+        '
+    - name: Run Bing API
+      env:
+        PASSWORD: ${{ secrets.PASSWORD }}
+      run: python ./en-US_main.py
+    - name: POST to Redis
+      env:
+        PASSWORD: ${{ secrets.PASSWORD }}
+      run: python ./en-US_post_to_redis.py
+    - name: Commit files
+      run: 'git config --local user.email "admin@icodeq.com"
 
-      - name: "POST to Redis"
-        env:
-          PASSWORD: ${{ secrets.PASSWORD }}
-        run: python ./en-US_post_to_redis.py
+        git config --local user.name "zkeq"
 
-      - name: Commit files
-        run: |
-          git config --local user.email "admin@icodeq.com"
-          git config --local user.name "zkeq"
-          git add .
-          git commit -m "GitHub Actions Crawler `en-US` at $(date +'%Y-%m-%d %H:%M:%S')"
+        git add .
 
-      - name: 'Run Bing API'
-        env:
-          PASSWORD: ${{ secrets.PASSWORD }}
-        run: python ./ja-JP_main.py
+        git commit -m "GitHub Actions Crawler `en-US` at $(date +''%Y-%m-%d %H:%M:%S'')"
 
-      - name: "POST to Redis"
-        env:
-          PASSWORD: ${{ secrets.PASSWORD }}
-        run: python ./ja-JP_post_to_redis.py
+        '
+  ja-JP:
+    name: ja-JP
+    runs-on: ubuntu-22.04
+    needs:
+    - en-US
+    steps:
+    - uses: actions/checkout@v2
+      with:
+        persist-credentials: false
+    - name: Set up Python
+      uses: actions/setup-python@v1
+      with:
+        python-version: 3.7
+    - name: Install requirements
+      run: 'pip install -r ./requirements.txt
 
-      - name: Commit files
-        run: |
-          git config --local user.email "admin@icodeq.com"
-          git config --local user.name "zkeq"
-          git add .
-          git commit -m "GitHub Actions Crawler `ja-JP` at $(date +'%Y-%m-%d %H:%M:%S')"
-      - name: Push changes
-        uses:  ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.MY_GIT_TOKEN }}
-          branch: main
+        '
+    - name: Run Bing API
+      env:
+        PASSWORD: ${{ secrets.PASSWORD }}
+      run: python ./ja-JP_main.py
+    - name: POST to Redis
+      env:
+        PASSWORD: ${{ secrets.PASSWORD }}
+      run: python ./ja-JP_post_to_redis.py
+    - name: Commit files
+      run: 'git config --local user.email "admin@icodeq.com"
+
+        git config --local user.name "zkeq"
+
+        git add .
+
+        git commit -m "GitHub Actions Crawler `ja-JP` at $(date +''%Y-%m-%d %H:%M:%S'')"
+
+        '
+    - name: Push changes
+      uses: ad-m/github-push-action@master
+      with:
+        github_token: ${{ secrets.MY_GIT_TOKEN }}
+        branch: main
